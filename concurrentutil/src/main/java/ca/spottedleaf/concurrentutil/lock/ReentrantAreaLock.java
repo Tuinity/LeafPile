@@ -106,6 +106,7 @@ public final class ReentrantAreaLock {
         }
 
         if (!failed) {
+            ret.areaAffectedLen = areaAffectedLen;
             return ret;
         }
 
