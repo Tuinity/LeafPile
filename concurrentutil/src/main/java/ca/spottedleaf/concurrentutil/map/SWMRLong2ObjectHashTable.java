@@ -670,5 +670,23 @@ public class SWMRLong2ObjectHashTable<V> {
         public V getValue() {
             return this.getValueAcquire();
         }
+
+        @Override
+        public int hashCode() {
+            return Long.hashCode(this.getKey()) ^ Objects.hashCode(this.getValue());
+        }
+
+        @Override
+        public boolean equals(final Object obj) {
+            if (this == obj) {
+                return true;
+            }
+
+            if (!(obj instanceof TableEntry<?> tableEntry)) {
+                return false;
+            }
+
+            return this.key == tableEntry.key && Objects.equals(this.getValue(), tableEntry.getValue());
+        }
     }
 }
