@@ -13,8 +13,6 @@ public interface MemoryAllocator {
     public static final class AutoNative implements MemoryAllocator {
         public static final AutoNative INSTANCE = new AutoNative();
 
-        private static final ThreadLocal<Arena> AUTO_ARENA = ThreadLocal.withInitial(Arena::ofAuto);
-
         private AutoNative() {}
 
         @Override
@@ -24,7 +22,7 @@ public interface MemoryAllocator {
 
         @Override
         public Memory findMemory(final long minBytes, final long maxBytes) {
-            return Memory.ofSegment(AUTO_ARENA.get().allocate(minBytes, 8L));
+            return Memory.ofSegment(Arena.ofAuto().allocate(minBytes, 8L));
         }
 
         @Override
