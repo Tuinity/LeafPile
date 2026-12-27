@@ -314,6 +314,7 @@ public final class EDFSchedulerThreadPool extends Scheduler {
                     this.idleThreads.set(runner.id);
                     runner.forceIdle();
                 } else {
+                    replace.awaitingLink = this.awaiting.addLast(replace);
                     runner.replaceTask(replace);
                 }
 
