@@ -607,7 +607,7 @@ public abstract class AbstractBufferOutputStream extends OutputStream implements
             this.ensureWritable(4L);
 
             final int toWrite = (int)Math.min((long)(len - valuesWritten), this.writeBuffer.getWritableBytes() >> 2);
-            this.writeBuffer.writeFloatsLE(values, off + valuesWritten, toWrite);
+            this.writeBuffer.writeFloatsNO(values, off + valuesWritten, toWrite);
             valuesWritten += toWrite;
         }
     }
