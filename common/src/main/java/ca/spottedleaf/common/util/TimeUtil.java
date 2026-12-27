@@ -129,7 +129,7 @@ public final class TimeUtil {
         final String dateTime = formatEpochMilli(format, timeMS, zoneId);
 
         final ZonedDateTime now = ZonedDateTime.now();
-        final ZonedDateTime target = ZonedDateTime.ofInstant(Instant.ofEpochMilli(timeMS), zoneId);
+        final ZonedDateTime target = ZonedDateTime.ofInstant(Instant.ofEpochMilli(timeMS), zoneId == null ? ZoneId.systemDefault() : zoneId);
         final boolean targetInFuture = target.isAfter(now);
 
         final CalenderDuration difference = CalenderDuration.difference(now, target, relativeMaxResolution, true);
