@@ -427,7 +427,7 @@ public final class StealingScheduledThreadPool extends Scheduler {
 
                 this.scheduledTo = threadPool;
                 if (runner != null) {
-                    this.ownedBy = runner;
+                    this.updateOwnedBy(runner, false);
 
                     this.tickScheduleHolder = new TickScheduleHolder(this, scheduledStart, false);
                     runner.tickQueue.put(this.tickScheduleHolder, Boolean.TRUE);
@@ -455,7 +455,7 @@ public final class StealingScheduledThreadPool extends Scheduler {
                     }
 
                     case STATE_IDLE: {
-                        this.ownedBy = to;
+                        this.updateOwnedBy(to, true);
 
                         // we need to re-schedule the tick task
                         this.reschedule(false);
@@ -467,7 +467,7 @@ public final class StealingScheduledThreadPool extends Scheduler {
                         return true;
                     }
                     case STATE_HAS_TASKS: {
-                        this.ownedBy = to;
+                        this.updateOwnedBy(to, true);
 
                         // we need to re-schedule the tick task
                         this.reschedule(false);
@@ -487,7 +487,7 @@ public final class StealingScheduledThreadPool extends Scheduler {
                     }
 
                     case STATE_RUNNING: {
-                        this.ownedBy = to;
+                        this.updateOwnedBy(to, true);
 
                         // these will re-schedule these after the previous owner is done
                         this.tickScheduleHolder = null;
@@ -521,7 +521,7 @@ public final class StealingScheduledThreadPool extends Scheduler {
                     }
 
                     case STATE_IDLE: {
-                        this.ownedBy = to;
+                        this.updateOwnedBy(to, true);
 
                         // we need to re-schedule the tick task
                         this.reschedule(true);
@@ -533,7 +533,7 @@ public final class StealingScheduledThreadPool extends Scheduler {
                         return true;
                     }
                     case STATE_HAS_TASKS: {
-                        this.ownedBy = to;
+                        this.updateOwnedBy(to, true);
 
                         // we need to re-schedule the tick task
                         this.reschedule(true);
@@ -590,6 +590,19 @@ public final class StealingScheduledThreadPool extends Scheduler {
 
                 this.state = STATE_HAS_TASKS;
             }
+        }
+
+        // holds schedule lock
+        private void updateOwnedBy(final TickThreadRunner newOwner, final boolean removeHolders) {
+            if (removeHolders && this.ownedBy != null) {
+                if (this.tickScheduleHolder != null) {
+                    this.ownedBy.tickQueue.remove(this.tickScheduleHolder);
+                }
+                if (this.taskScheduleHolder != null) {
+                    this.ownedBy.taskQueue.remove(this.taskScheduleHolder);
+                }
+            }
+            this.ownedBy = newOwner;
         }
 
         // holds schedule lock
