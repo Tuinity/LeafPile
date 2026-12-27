@@ -2718,8 +2718,8 @@ public final class SimpleBufferStreamTest {
             }
             final byte[] data = raw.toByteArray();
 
-            final Buffer buffer = new Buffer(false, "", data);
-            buffer.setWriterIndex(data.length);
+            final Buffer buffer = new Buffer(false, "", MemoryAllocator.UnPooledHeap.INSTANCE, (long)data.length, Math.max((long)data.length, 16L));
+            buffer.writeBytes(data, 0, data.length);
 
             try (final AbstractBufferInputStream in = new SimpleBufferInputStream(buffer)) {
                 assertEquals(str, in.readUTF());

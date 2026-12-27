@@ -17,6 +17,10 @@ public abstract class AbstractBufferOutputStream extends OutputStream implements
 
     protected AbstractBufferOutputStream(final Buffer writeBuffer) {
         this.writeBuffer = writeBuffer;
+
+        if (this.writeBuffer.getMaxCapacity() < 16L) {
+            throw new IllegalArgumentException("Write buffer must be at least 16 bytes in size");
+        }
     }
 
     // returns the number of bytes available to store in the write buffer

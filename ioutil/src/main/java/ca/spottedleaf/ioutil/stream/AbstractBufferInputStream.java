@@ -20,6 +20,10 @@ public abstract class AbstractBufferInputStream extends InputStream implements D
 
     protected AbstractBufferInputStream(final Buffer readBuffer) {
         this.readBuffer = readBuffer;
+
+        if (this.readBuffer.getMaxCapacity() < 16L) {
+            throw new IllegalArgumentException("Read buffer must be at least 16 bytes in size");
+        }
     }
 
     // returns the number of bytes currently stored in the read buffer
