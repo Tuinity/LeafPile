@@ -33,7 +33,7 @@ public final class EventRegistry {
 
         final RegisteredEvent<T> event = new RegisteredEvent<>(name, record, recordComponents, constructor);
 
-        if (BY_CLASS.contains(record)) {
+        if (BY_CLASS.containsKey(record)) {
             throw new IllegalStateException("Record class is already registered");
         }
 
