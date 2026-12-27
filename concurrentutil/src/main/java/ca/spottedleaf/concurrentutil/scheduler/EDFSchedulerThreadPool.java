@@ -299,6 +299,7 @@ public final class EDFSchedulerThreadPool extends Scheduler {
         synchronized (this.scheduleLock) {
             if (this.queued.remove(state)) {
                 // cancelled, and no runner owns it - so return
+                state.tryMarkCancelled();
                 return true;
             }
             if (state.awaitingLink != null) {
@@ -316,7 +317,12 @@ public final class EDFSchedulerThreadPool extends Scheduler {
                     runner.replaceTask(replace);
                 }
 
+                state.tryMarkCancelled();
                 return true;
+            }
+
+            if (state.ownedBy != null) {
+                return state.tryMarkCancelled();
             }
 
             // could not find it in queue
