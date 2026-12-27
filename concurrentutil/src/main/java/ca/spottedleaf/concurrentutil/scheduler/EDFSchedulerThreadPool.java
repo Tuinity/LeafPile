@@ -225,6 +225,10 @@ public final class EDFSchedulerThreadPool extends Scheduler {
 
     @Override
     public void schedule(final SchedulableTick task) {
+        if (task.getScheduledStart() == TimeUtil.DEADLINE_NOT_SET) {
+            throw new IllegalStateException("Start must be set when scheduling");
+        }
+
         synchronized (this.scheduleLock) {
             final ScheduledState state = new ScheduledState(task);
             if (!task.setState(state)) {

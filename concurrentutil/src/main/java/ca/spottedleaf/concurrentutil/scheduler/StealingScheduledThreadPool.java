@@ -317,6 +317,9 @@ public final class StealingScheduledThreadPool extends Scheduler {
 
     @Override
     public void schedule(final SchedulableTick tick) {
+        if (tick.getScheduledStart() == TimeUtil.DEADLINE_NOT_SET) {
+            throw new IllegalStateException("Start must be set when scheduling");
+        }
         NodeThreads[] nodes = this.nodes.getArray();
 
         final ScheduledState state = new ScheduledState(tick);
