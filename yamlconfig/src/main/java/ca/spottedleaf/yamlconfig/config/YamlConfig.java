@@ -35,6 +35,7 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 public final class YamlConfig<T> {
@@ -103,7 +104,8 @@ public final class YamlConfig<T> {
     public void load(final Reader reader) {
         final Object serialized = this.yaml.load(reader);
 
-        this.config = (T)this.typeAdapters.deserialize(serialized, this.clazz);
+        // serialized may be null if the file is empty
+        this.config = (T)this.typeAdapters.deserialize(serialized == null ? new LinkedHashMap<>() : serialized, this.clazz);
     }
 
     public void save(final File file) throws IOException {
