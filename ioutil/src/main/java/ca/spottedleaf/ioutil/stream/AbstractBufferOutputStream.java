@@ -234,6 +234,7 @@ public abstract class AbstractBufferOutputStream extends OutputStream implements
             // assume worst-case that each character could take the full 3 bytes
             final int maxCopy = (int)Math.min(buffer.getWritableBytes() / 3L, (long)len);
 
+            buffer.ensureImmediatelyWritable((long)maxCopy * 3L);
             long bufferIdx = position;
             for (int i = off, max = off + maxCopy; i < max; ++i) {
                 final char c = str.charAt(i);
