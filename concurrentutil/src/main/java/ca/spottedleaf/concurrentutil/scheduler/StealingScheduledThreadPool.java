@@ -788,7 +788,7 @@ public final class StealingScheduledThreadPool extends Scheduler {
 
         private static final Comparator<TaskScheduleHolder> COMPARATOR = (final TaskScheduleHolder h1, final TaskScheduleHolder h2) -> {
             // want older timestamps first
-            final int timeCompare = TimeUtil.compareTimes(h2.lastDrainedTasks, h1.lastDrainedTasks);
+            final int timeCompare = TimeUtil.compareTimes(h1.lastDrainedTasks, h2.lastDrainedTasks);
             if (timeCompare != 0) {
                 return timeCompare;
             }
