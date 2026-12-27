@@ -432,7 +432,8 @@ public final class StealingScheduledThreadPool extends Scheduler {
                     this.tickScheduleHolder = new TickScheduleHolder(this, scheduledStart, false);
                     runner.tickQueue.put(this.tickScheduleHolder, Boolean.TRUE);
                     if (runner.findFirstTick() == this.tickScheduleHolder) {
-                        runner.interruptIfIdle();
+                        // since we replaced the first task, we need the runner to update its deadline for executing tasks
+                        runner.tryInterrupt();
                     }
                 }
 
