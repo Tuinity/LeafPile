@@ -42,6 +42,7 @@ public class Long2ObjectArraySortedMap<V> {
         if (index >= 0) {
             return this.val[index];
         }
+        final V value = producer.apply(key);
         final int insert = -(index + 1);
         // shift entries down
         if (this.size >= this.val.length) {
@@ -54,7 +55,7 @@ public class Long2ObjectArraySortedMap<V> {
 
         this.key[insert] = key;
 
-        return this.val[insert] = producer.apply(key);
+        return this.val[insert] = value;
     }
 
     public V get(final long key) {

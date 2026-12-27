@@ -43,6 +43,7 @@ public class Int2IntArraySortedMap {
         if (index >= 0) {
             return this.val[index];
         }
+        final int value = producer.apply(key);
         final int insert = -(index + 1);
         // shift entries down
         if (this.size >= this.val.length) {
@@ -55,7 +56,7 @@ public class Int2IntArraySortedMap {
 
         this.key[insert] = key;
 
-        return this.val[insert] = producer.apply(key);
+        return this.val[insert] = value;
     }
 
     public int get(final int key) {
