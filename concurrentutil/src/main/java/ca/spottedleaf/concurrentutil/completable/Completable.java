@@ -117,7 +117,7 @@ public final class Completable<T> {
         } catch (final Throwable throwable) {
             Throwable complete;
             try {
-                complete = exceptionHandler.apply(throwable);
+                complete = Objects.requireNonNullElse(exceptionHandler.apply(throwable), throwable);
             } catch (final Throwable thr2) {
                 throwable.addSuppressed(thr2);
                 complete = throwable;
@@ -545,7 +545,7 @@ public final class Completable<T> {
                                    final Function<? super Throwable, ? extends Throwable> exceptionHandler) {
         Throwable complete;
         try {
-            complete = exceptionHandler.apply(throwable);
+            complete = Objects.requireNonNullElse(exceptionHandler.apply(throwable), throwable);
         } catch (final Throwable thr2) {
             throwable.addSuppressed(thr2);
             complete = throwable;
