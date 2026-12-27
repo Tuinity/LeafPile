@@ -254,7 +254,9 @@ public final class SampleReader implements Closeable {
                         final Class<?> cls = component.getType();
 
                         final Object value;
-                        if (byte.class == cls) {
+                        if (boolean.class == cls) {
+                            value = Boolean.valueOf(this.input.readBoolean());
+                        } else if (byte.class == cls) {
                             value = Byte.valueOf(this.input.readByte());
                         } else if (short.class == cls) {
                             value = Short.valueOf(this.input.readShort());

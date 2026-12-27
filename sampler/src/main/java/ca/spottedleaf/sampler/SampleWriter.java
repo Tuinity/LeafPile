@@ -267,7 +267,9 @@ public final class SampleWriter implements Closeable {
             for (final Object recordComponent : toWrite) {
                 final Class<?> cls = recordComponent.getClass();
 
-                if (Byte.class == cls) {
+                if (Boolean.class == cls) {
+                    this.output.writeBoolean(((Boolean)recordComponent).booleanValue());
+                } else if (Byte.class == cls) {
                     this.output.writeByte(((Byte)recordComponent).byteValue());
                 } else if (Short.class == cls) {
                     this.output.writeShort(((Short)recordComponent).shortValue());
