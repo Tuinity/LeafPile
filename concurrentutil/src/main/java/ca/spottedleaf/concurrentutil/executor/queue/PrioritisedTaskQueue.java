@@ -193,7 +193,13 @@ public final class PrioritisedTaskQueue implements PrioritisedExecutor {
                 return subOrderCompare;
             }
 
-            return Long.signum(t1.id - t2.id);
+            final int idCompare = Long.signum(t1.id - t2.id);
+            if (idCompare != 0) {
+                return idCompare;
+            }
+
+            // break tie when stream is changed (note that updateHolder adds and _then_ removes, so we do need a tie-breaker)
+            return Long.compare(t1.stream, t2.stream);
         };
 
         public static final Comparator<PrioritisedQueuedTask.Holder> COMPARATOR_STREAM = (final PrioritisedQueuedTask.Holder t1, final PrioritisedQueuedTask.Holder t2) -> {
