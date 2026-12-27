@@ -219,7 +219,8 @@ public final class IntegerUtil {
             if (!Double.isFinite(d)) {
                 throw new ArithmeticException("Value is Infinite or NaN: " + d);
             }
-            if (d > (double)Long.MAX_VALUE || d < (double)Long.MIN_VALUE) {
+            // note: (double)Long.MAX_VALUE rounds up to 2^63
+            if (d >= (double)Long.MAX_VALUE || d < (double)Long.MIN_VALUE) {
                 throw new ArithmeticException("Value is not representable as a long: " + d);
             }
             final double frac = d - Math.floor(d);
