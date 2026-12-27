@@ -473,14 +473,12 @@ public final class StealingScheduledThreadPool extends Scheduler {
                         this.reschedule(false);
 
                         // re-schedule intermediate task if applicable
-                        if (to == null) {
-                            this.taskScheduleHolder = null;
-                        } else {
-                            if (this.taskScheduleHolder != null) {
-                                this.taskScheduleHolder = new TaskScheduleHolder(this, this.taskScheduleHolder.lastDrainedTasks);
-                                to.taskQueue.put(this.taskScheduleHolder, Boolean.TRUE);
-                                to.interruptIfIdle();
-                            }
+                        // note: keep around old task holder if there is no new owner, so that eventually when transferring
+                        //       to a new owner that the task is scheduled
+                        if (to != null && this.taskScheduleHolder != null) {
+                            this.taskScheduleHolder = new TaskScheduleHolder(this, this.taskScheduleHolder.lastDrainedTasks);
+                            to.taskQueue.put(this.taskScheduleHolder, Boolean.TRUE);
+                            to.interruptIfIdle();
                         }
 
                         return true;
@@ -539,14 +537,10 @@ public final class StealingScheduledThreadPool extends Scheduler {
                         this.reschedule(true);
 
                         // re-schedule intermediate task if applicable
-                        if (to == null) {
-                            this.taskScheduleHolder = null;
-                        } else {
-                            if (this.taskScheduleHolder != null) {
-                                this.taskScheduleHolder = new TaskScheduleHolder(this, this.taskScheduleHolder.lastDrainedTasks);
-                                to.taskQueue.put(this.taskScheduleHolder, Boolean.TRUE);
-                                to.interruptIfIdle();
-                            }
+                        if (this.taskScheduleHolder != null) {
+                            this.taskScheduleHolder = new TaskScheduleHolder(this, this.taskScheduleHolder.lastDrainedTasks);
+                            to.taskQueue.put(this.taskScheduleHolder, Boolean.TRUE);
+                            to.interruptIfIdle();
                         }
 
                         return true;
