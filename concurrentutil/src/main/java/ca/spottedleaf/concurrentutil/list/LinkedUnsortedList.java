@@ -171,7 +171,7 @@ public final class LinkedUnsortedList<E> implements Iterable<E> {
     public Link<E> addLast(final E element) {
         final Link<E> curr = this.tail;
         if (curr != null) {
-            return this.tail = new Link<>(element, curr, null);
+            return this.tail = curr.next = new Link<>(element, curr, null);
         } else {
             return this.head = this.tail = new Link<>(element);
         }
@@ -180,7 +180,7 @@ public final class LinkedUnsortedList<E> implements Iterable<E> {
     public Link<E> addFirst(final E element) {
         final Link<E> curr = this.head;
         if (curr != null) {
-            return this.head = new Link<>(element, null, curr);
+            return this.head = curr.prev = new Link<>(element, null, curr);
         } else {
             return this.head = this.tail = new Link<>(element);
         }
