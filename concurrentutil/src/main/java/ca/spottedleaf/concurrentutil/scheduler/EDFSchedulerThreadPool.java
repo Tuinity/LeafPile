@@ -248,11 +248,15 @@ public final class EDFSchedulerThreadPool extends Scheduler {
     /**
      * Updates the tasks scheduled start to the maximum of its current scheduled start and the specified
      * new start. If the task is not scheduled, returns {@code false}. Otherwise, returns whether the
-     * scheduled start was updated. Undefined behavior of the specified task is scheduled in another executor.
-     * @param task Specified task
+     * scheduled start was updated. Undefined behaviour of the specified task is scheduled in another executor.
+     * @param tick Specified task
      * @param newStart Specified new start
      */
-    public boolean updateTickStartToMax(final ScheduledState task, final long newStart) {
+    public boolean updateTickStartToMax(final SchedulableTick tick, final long newStart) {
+        if (!(tick.state instanceof ScheduledState task) || task.schedulerOwnedBy != this) {
+            return false;
+        }
+
         synchronized (this.scheduleLock) {
             if (TimeUtil.compareTimes(newStart, task.tick.getScheduledStart()) <= 0) {
                 return false;
@@ -275,9 +279,8 @@ public final class EDFSchedulerThreadPool extends Scheduler {
                 final ScheduledState replace = this.queued.poll();
 
                 // replace cannot be null, since we have added a task to queued
-                if (replace != task) {
-                    runner.replaceTask(replace);
-                }
+                replace.awaitingLink = this.awaiting.addLast(replace);
+                runner.replaceTask(replace);
 
                 return true;
             }
@@ -441,12 +444,14 @@ public final class EDFSchedulerThreadPool extends Scheduler {
             if (state.state != STATE_AWAITING_TICK) {
                 throw new IllegalStateException("Cannot replace task in state " + state);
             }
+
+            // note: clear first in case state.stateTarget == task
+            state.stateTarget.ownedBy = null;
+
             if (task.ownedBy != null) {
                 throw new IllegalStateException("Already owned by another runner");
             }
             task.ownedBy = this;
-
-            state.stateTarget.ownedBy = null;
 
             this.setStateVolatile(new TickThreadRunnerState(task, STATE_AWAITING_TICK));
             LockSupport.unpark(this.getRunnerThread());
