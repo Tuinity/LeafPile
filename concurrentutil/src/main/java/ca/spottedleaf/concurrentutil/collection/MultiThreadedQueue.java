@@ -791,7 +791,7 @@ public class MultiThreadedQueue<E> implements Queue<E> {
                 return false;
             }
         }
-        return false;
+        return true;
     }
 
     /**
