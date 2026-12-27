@@ -192,11 +192,11 @@ public final class JavaTypeUtil extends TypeUtil<Object> {
 
         final Class<?> clazz = java.getClass();
 
-        if (clazz == JavaMapType.class) {
-            return convertJava(to, ((JavaMapType)java).map);
+        if (clazz == LinkedHashMap.class) {
+            return convertJava(to, (LinkedHashMap<String, Object>)java);
         }
-        if (clazz == JavaListType.class) {
-            return convertJava(to, ((JavaListType)java).list);
+        if (clazz == ArrayList.class) {
+            return convertJava(to, (ArrayList<Object>)java);
         }
 
         // array, string, number
