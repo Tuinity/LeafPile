@@ -1642,5 +1642,14 @@ public class SWMRHashTable<K, V> implements Map<K, V>, Iterable<Map.Entry<K, V>>
         public String toString() {
             return CollectionUtil.toString(this, "SWMRHashTableValues");
         }
+
+        @Override
+        public boolean removeAll(final Collection<?> collection) {
+            Objects.requireNonNull(collection, "Null collection");
+
+            return this.map.removeIf((final K key, final V value) -> {
+                return collection.contains(value);
+            }) != 0;
+        }
     }
 }
