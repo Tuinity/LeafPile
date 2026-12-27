@@ -245,8 +245,8 @@ public final class SampleWriter implements Closeable {
                 final RecordComponent component = event.recordComponents()[i];
                 try {
                     final Object componentValue = component.getAccessor().invoke(value, EMPTY_OBJECT_ARRAY);
-                    if (componentValue instanceof String componentString) {
-                        toWrite[i] = new ProcessedString(this.getStringIdNullable(componentString));
+                    if (component.getType() == String.class) {
+                        toWrite[i] = new ProcessedString(this.getStringIdNullable((String)componentValue));
                     } else {
                         toWrite[i] = componentValue;
                     }
@@ -282,7 +282,7 @@ public final class SampleWriter implements Closeable {
                 } else if (Double.class == cls) {
                     this.output.writeDouble(((Double)recordComponent).doubleValue());
                 } else if (ProcessedString.class == cls) {
-                    this.output.writeSignedVarInt(((ProcessedString)recordComponent).stringId);
+                    this.output.writeUnsignedVarInt(((ProcessedString)recordComponent).stringId);
                 } else {
                     throw new IllegalStateException(cls.getName());
                 }
