@@ -1019,8 +1019,8 @@ public final class StealingScheduledThreadPool extends Scheduler {
                 }
 
                 if (null == this.taskQueue.remove(taskHolder)) {
-                    // need to move back to IDLE
-                    this.compareAndExchangeStateVolatile(STATE_EXECUTING_TASKS, STATE_IDLE);
+                    // cancelled or stolen: move to interrupted to attempt next tick
+                    this.compareAndExchangeStateVolatile(STATE_EXECUTING_TASKS, STATE_INTERRUPTED);
                     continue;
                 }
 
@@ -1075,8 +1075,8 @@ public final class StealingScheduledThreadPool extends Scheduler {
             }
 
             if (null == this.tickQueue.remove(tickHolder)) {
-                // need to move back to IDLE
-                this.compareAndExchangeStateVolatile(STATE_EXECUTING_TICK, STATE_IDLE);
+                // cancelled or stolen: move to interrupted to attempt next tick
+                this.compareAndExchangeStateVolatile(STATE_EXECUTING_TICK, STATE_INTERRUPTED);
                 return;
             }
 
