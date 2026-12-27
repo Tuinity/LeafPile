@@ -180,6 +180,10 @@ public final class YamlConfig<T> {
         public YamlConstructor(final LoaderOptions loadingConfig) {
             super(loadingConfig);
 
+            // files containing only comments are given this tag, treat them as empty
+
+            this.yamlConstructors.put(Tag.COMMENT, new ConstructComment());
+
             // solve norway problem
 
             this.yamlConstructors.put(Tag.BOOL, new ConstructBoolean());
@@ -188,6 +192,14 @@ public final class YamlConfig<T> {
 
             this.yamlConstructors.put(Tag.INT, new ConstructInteger());
             this.yamlConstructors.put(Tag.FLOAT, new ConstructFloat());
+        }
+
+        private static final class ConstructComment extends AbstractConstruct {
+
+            @Override
+            public Object construct(final Node node) {
+                return null;
+            }
         }
 
         private final class ConstructBoolean extends AbstractConstruct {
