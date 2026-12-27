@@ -613,6 +613,7 @@ public final class AreaDependentQueue {
 
                         // do not need to re-insert, we are not queued
                         this.scheduledTask.priority = priority;
+                        this.scheduledTask.prioritisedTask.setPriority(priority);
                         return true;
                     }
                 }
@@ -674,6 +675,7 @@ public final class AreaDependentQueue {
 
                         // do not need to re-insert, we are not queued
                         this.scheduledTask.priority = priority;
+                        this.scheduledTask.prioritisedTask.setPriority(priority);
                         return true;
                     }
                 }
@@ -735,6 +737,7 @@ public final class AreaDependentQueue {
 
                         // do not need to re-insert, we are not queued
                         this.scheduledTask.priority = priority;
+                        this.scheduledTask.prioritisedTask.setPriority(priority);
                         return true;
                     }
                 }
@@ -803,6 +806,7 @@ public final class AreaDependentQueue {
 
                         // do not need to re-insert, we are not queued
                         this.scheduledTask.subOrder = subOrder;
+                        this.scheduledTask.prioritisedTask.setSubOrder(subOrder);
                         return true;
                     }
                 }
@@ -864,6 +868,7 @@ public final class AreaDependentQueue {
 
                         // do not need to re-insert, we are not queued
                         this.scheduledTask.subOrder = subOrder;
+                        this.scheduledTask.prioritisedTask.setSubOrder(subOrder);
                         return true;
                     }
                 }
@@ -925,6 +930,7 @@ public final class AreaDependentQueue {
 
                         // do not need to re-insert, we are not queued
                         this.scheduledTask.subOrder = subOrder;
+                        this.scheduledTask.prioritisedTask.setSubOrder(subOrder);
                         return true;
                     }
                 }
@@ -993,6 +999,7 @@ public final class AreaDependentQueue {
 
                         // do not need to re-insert, we are not queued
                         this.scheduledTask.stream = stream;
+                        this.scheduledTask.prioritisedTask.setStream(stream);
                         return true;
                     }
                 }
@@ -1057,6 +1064,7 @@ public final class AreaDependentQueue {
                         this.scheduledTask.priority = priority;
                         this.scheduledTask.subOrder = subOrder;
                         this.scheduledTask.stream = stream;
+                        this.scheduledTask.prioritisedTask.setPrioritySubOrderStream(priority, subOrder, stream);
                         return true;
                     }
                 }
