@@ -69,7 +69,7 @@ public final class JavaListType extends ListType {
         final int size = list.size();
 
         if (size == 0) {
-            return list;
+            return new ArrayList<>();
         }
 
         final ArrayList<Object> ret = new ArrayList<>(size);
