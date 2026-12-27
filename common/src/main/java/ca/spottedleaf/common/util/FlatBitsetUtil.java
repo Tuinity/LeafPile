@@ -65,7 +65,7 @@ public final class FlatBitsetUtil {
     }
 
     public static void and(final long[] bitset, final int index, final boolean value) {
-        bitset[index >> LOG2_LONG] &= ((value ? 1L : 0L) << index);
+        bitset[index >> LOG2_LONG] &= ~((value ? 0L : 1L) << index);
     }
 
     // from inclusive
