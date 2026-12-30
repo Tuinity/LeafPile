@@ -21,7 +21,9 @@ public final class ThrowUtil {
                 if (first == null) {
                     first = thr;
                 } else {
-                    first.addSuppressed(thr);
+                    if (first != thr) {
+                        first.addSuppressed(thr);
+                    }
                 }
             }
         }
