@@ -60,6 +60,11 @@ public final class ChannelBufferInputStream extends AbstractBufferInputStream {
         if (!(this.channel instanceof SeekableByteChannel seekableByteChannel)) {
             return super.skip(n);
         }
+
+        if (n <= 0L) {
+            return 0L;
+        }
+
         long totalSkipped = 0L;
 
         // skip in buffer
