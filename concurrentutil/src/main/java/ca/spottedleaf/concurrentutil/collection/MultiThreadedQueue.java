@@ -669,7 +669,7 @@ public class MultiThreadedQueue<E> implements Queue<E> {
 
         boolean addLocked = false;
 
-        for (LinkedNode<E> curr = this.getHeadOpaque();; ++totalEntries) {
+        for (LinkedNode<E> curr = this.getHeadOpaque();;) {
             final LinkedNode<E> next = curr.getNextVolatile();
             final E element = curr.getElementPlain(); /* Likely in sync */
 
@@ -684,6 +684,7 @@ public class MultiThreadedQueue<E> implements Queue<E> {
             }
 
             builder.append(totalEntries).append(": \"").append(element).append('"');
+            ++totalEntries;
 
             if (next == null) {
                 break;
@@ -696,7 +697,7 @@ public class MultiThreadedQueue<E> implements Queue<E> {
         }
 
         builder.append("}, total_entries: \"").append(totalEntries).append("\", alive_entries: \"").append(aliveEntries)
-            .append("\", dead_entries:").append(deadEntries).append("\", add_locked: \"").append(addLocked)
+            .append("\", dead_entries: \"").append(deadEntries).append("\", add_locked: \"").append(addLocked)
             .append("\"}");
 
         return builder.toString();
