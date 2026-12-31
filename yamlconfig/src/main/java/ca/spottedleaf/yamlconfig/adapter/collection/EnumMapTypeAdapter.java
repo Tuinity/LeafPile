@@ -29,6 +29,14 @@ public final class EnumMapTypeAdapter<T extends Enum<T>> extends TypeAdapter<Enu
                 final Object key = entry.getKey();
                 final Object value = entry.getValue();
 
+                if (key == null) {
+                    throw new IllegalArgumentException("Map key may not be null");
+                }
+                if (value == null) {
+                    // treat as not set, same as fields
+                    continue;
+                }
+
                 final T deserializedKey = (T)registry.deserialize(key, keyType);
                 final Object deserializedValue = registry.deserialize(value, valueType);
 
@@ -51,6 +59,11 @@ public final class EnumMapTypeAdapter<T extends Enum<T>> extends TypeAdapter<Enu
         for (final Map.Entry<T, Object> entry : value.entrySet()) {
             final T key = entry.getKey();
             final Object val = entry.getValue();
+
+            if (val == null) {
+                // treat as not set, same as fields
+                continue;
+            }
 
             final String serializedKey = (String)registry.serialize(key, keyType);
             final Object serializedVal = registry.serialize(val, valueType);

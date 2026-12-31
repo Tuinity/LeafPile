@@ -38,6 +38,13 @@ public class MapTypeAdapter extends TypeAdapter<Map<Object, Object>, Map<String,
             // only use the string form for sorting and let the key type's adapter handle the parsed key
             final LinkedHashMap<String, Object> entriesByName = new LinkedHashMap<>(mapInput.size());
             for (final Map.Entry<?, ?> entry : mapInput.entrySet()) {
+                if (entry.getKey() == null) {
+                    throw new IllegalArgumentException("Map key may not be null");
+                }
+                if (entry.getValue() == null) {
+                    // treat as not set, same as fields
+                    continue;
+                }
                 entriesByName.put((String)registry.deserialize(entry.getKey(), String.class), entry);
             }
 
@@ -72,6 +79,14 @@ public class MapTypeAdapter extends TypeAdapter<Map<Object, Object>, Map<String,
         for (final Map.Entry<Object, Object> entry : value.entrySet()) {
             final Object key = entry.getKey();
             final Object val = entry.getValue();
+
+            if (key == null) {
+                throw new IllegalArgumentException("Map key may not be null");
+            }
+            if (val == null) {
+                // treat as not set, same as fields
+                continue;
+            }
 
             final String serializedKey = serializedKeyToString(registry.serialize(key, keyType));
             final Object serializedVal = registry.serialize(val, valueType);

@@ -22,6 +22,10 @@ public final class ListTypeAdapter extends TypeAdapter<List<Object>, List<Object
             final List<Object> ret = new ArrayList<>(collection.size());
 
             for (final Object v : collection) {
+                if (v == null) {
+                    // treat as not set, same as fields
+                    continue;
+                }
                 ret.add(registry.deserialize(v, elementType));
             }
 
@@ -37,6 +41,10 @@ public final class ListTypeAdapter extends TypeAdapter<List<Object>, List<Object
         final Type elementType = type instanceof ParameterizedType parameterizedType ? parameterizedType.getActualTypeArguments()[0] : null;
 
         for (final Object v : value) {
+            if (v == null) {
+                // treat as not set, same as fields
+                continue;
+            }
             ret.add(registry.serialize(v, elementType));
         }
 
