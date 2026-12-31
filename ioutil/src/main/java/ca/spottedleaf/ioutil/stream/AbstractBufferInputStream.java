@@ -392,14 +392,29 @@ public abstract class AbstractBufferInputStream extends InputStream implements D
         return this.readBuffer.readDoubleNO();
     }
 
+    // note: only request the bytes the value occupies, as reading further may block on the wrapped source
+    //       (e.g. a socket) even though the value is complete
+    private void ensureVarReadable(final long maxBytes) throws IOException {
+        if (this.readBuffer.getReadableBytes() >= maxBytes) {
+            return;
+        }
+
+        for (long i = 0L; i < maxBytes; ++i) {
+            this.ensureReadable(i + 1L);
+            // the fill may have shifted the reader index
+            if (this.readBuffer.readByte(this.readBuffer.getReaderIndex() + i) >= 0) {
+                // no continuation bit, so this is the last byte
+                return;
+            }
+        }
+    }
+
     public final short readSignedVarShort() throws IOException {
         return Buffer.decodeSignedVarShort(this.readUnsignedVarShort());
     }
 
     public final short readUnsignedVarShort() throws IOException {
-        if (!this.tryEnsure(Buffer.MAX_VAR_SHORT_BYTES) && this.readBuffer.getReadableBytes() < 1L) {
-            throw new EOFException();
-        }
+        this.ensureVarReadable(Buffer.MAX_VAR_SHORT_BYTES);
         try {
             return this.readBuffer.readUnsignedVarShort();
         } catch (final IllegalVarIntException ex) {
@@ -412,9 +427,7 @@ public abstract class AbstractBufferInputStream extends InputStream implements D
     }
 
     public final int readUnsignedVarInt() throws IOException {
-        if (!this.tryEnsure(Buffer.MAX_VAR_INT_BYTES) && this.readBuffer.getReadableBytes() < 1L) {
-            throw new EOFException();
-        }
+        this.ensureVarReadable(Buffer.MAX_VAR_INT_BYTES);
         try {
             return this.readBuffer.readUnsignedVarInt();
         } catch (final IllegalVarIntException ex) {
@@ -427,9 +440,7 @@ public abstract class AbstractBufferInputStream extends InputStream implements D
     }
 
     public final long readUnsignedVarLong() throws IOException {
-        if (!this.tryEnsure(Buffer.MAX_VAR_LONG_BYTES) && this.readBuffer.getReadableBytes() < 1L) {
-            throw new EOFException();
-        }
+        this.ensureVarReadable(Buffer.MAX_VAR_LONG_BYTES);
         try {
             return this.readBuffer.readUnsignedVarLong();
         } catch (final IllegalVarIntException ex) {
