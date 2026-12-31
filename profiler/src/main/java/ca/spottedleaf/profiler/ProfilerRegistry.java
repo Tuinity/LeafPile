@@ -22,15 +22,22 @@ public final class ProfilerRegistry {
         return this.nameToEntry.get(name);
     }
 
+    private static int getIdChecked(final ProfilerEntry entry, final ProfileType type) {
+        if (entry.type != type) {
+            throw new IllegalStateException("Entry \"" + entry.name + "\" is a " + entry.type + ", not a " + type);
+        }
+        return entry.id;
+    }
+
     public int getOrCreateType(final ProfileType type, final String name) {
         ProfilerEntry entry = this.nameToEntry.get(name);
         if (entry != null) {
-            return entry.id;
+            return getIdChecked(entry, type);
         }
         synchronized (this) {
             entry = this.nameToEntry.get(name);
             if (entry != null) {
-                return entry.id;
+                return getIdChecked(entry, type);
             }
             return this.createType(type, name);
         }
@@ -46,17 +53,15 @@ public final class ProfilerRegistry {
 
     public int createType(final ProfileType type, final String name) {
         synchronized (this) {
-            final int id = this.totalEntries;
-
-            final ProfilerEntry ret = new ProfilerEntry(type, name, id);
-
-            final ProfilerEntry prev = this.nameToEntry.putIfAbsent(name, ret);
+            final ProfilerEntry prev = this.nameToEntry.get(name);
 
             if (prev != null) {
                 throw new IllegalStateException("Entry already exists: " + prev);
             }
 
-            ++this.totalEntries;
+            final int id = this.totalEntries++;
+
+            final ProfilerEntry ret = new ProfilerEntry(type, name, id);
 
             ProfilerEntry[] entries = this.typesById;
 
@@ -66,6 +71,9 @@ public final class ProfilerRegistry {
 
             // should be opaque, but I don't think that matters here.
             entries[id] = ret;
+
+            // must be last: once the name is visible, other threads may retrieve the id and invoke getById
+            this.nameToEntry.put(name, ret);
 
             return id;
         }
