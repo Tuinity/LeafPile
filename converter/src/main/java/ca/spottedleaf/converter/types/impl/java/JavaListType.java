@@ -28,7 +28,7 @@ public final class JavaListType extends ListType {
 
     @Override
     public int hashCode() {
-        return this.list.hashCode();
+        return JavaTypeUtil.contentHashCode(this.list);
     }
 
     @Override
@@ -40,7 +40,7 @@ public final class JavaListType extends ListType {
             return false;
         }
 
-        return this.list.equals(((JavaListType)obj).list);
+        return JavaTypeUtil.contentEquals(this.list, ((JavaListType)obj).list);
     }
 
     @Override

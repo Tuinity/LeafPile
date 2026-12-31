@@ -37,7 +37,7 @@ public final class JavaMapType extends MapType {
 
     @Override
     public int hashCode() {
-        return this.map.hashCode();
+        return JavaTypeUtil.contentHashCode(this.map);
     }
 
     @Override
@@ -50,7 +50,7 @@ public final class JavaMapType extends MapType {
             return false;
         }
 
-        return this.map.equals(((JavaMapType)obj).map);
+        return JavaTypeUtil.contentEquals(this.map, ((JavaMapType)obj).map);
     }
 
     @Override

@@ -8,8 +8,12 @@ import java.lang.reflect.Array;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public final class JavaTypeUtil extends TypeUtil<Object> {
 
@@ -183,6 +187,75 @@ public final class JavaTypeUtil extends TypeUtil<Object> {
 
         // is either: number, string, boolean: immutable
         return base;
+    }
+
+    // equals, except that arrays are compared by their contents
+    static boolean contentEquals(final Object v1, final Object v2) {
+        if (v1 == v2) {
+            return true;
+        }
+
+        if (v1 instanceof Map<?, ?> m1 && v2 instanceof Map<?, ?> m2) {
+            if (m1.size() != m2.size()) {
+                return false;
+            }
+
+            for (final Map.Entry<?, ?> entry : m1.entrySet()) {
+                final Object value = entry.getValue();
+                final Object other = m2.get(entry.getKey());
+
+                if (!contentEquals(value, other) || (value == null && !m2.containsKey(entry.getKey()))) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        if (v1 instanceof List<?> l1 && v2 instanceof List<?> l2) {
+            if (l1.size() != l2.size()) {
+                return false;
+            }
+
+            final Iterator<?> i1 = l1.iterator();
+            final Iterator<?> i2 = l2.iterator();
+            while (i1.hasNext()) {
+                if (!contentEquals(i1.next(), i2.next())) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        // handles arrays
+        return Objects.deepEquals(v1, v2);
+    }
+
+    // hashCode, except that arrays are hashed by their contents
+    static int contentHashCode(final Object value) {
+        if (value instanceof Map<?, ?> map) {
+            int ret = 0;
+            for (final Map.Entry<?, ?> entry : map.entrySet()) {
+                ret += Objects.hashCode(entry.getKey()) ^ contentHashCode(entry.getValue());
+            }
+            return ret;
+        }
+
+        if (value instanceof List<?> list) {
+            int ret = 1;
+            for (final Object element : list) {
+                ret = 31 * ret + contentHashCode(element);
+            }
+            return ret;
+        }
+
+        if (value != null && value.getClass().isArray()) {
+            // ugly hack to work around API
+            return Arrays.deepHashCode(new Object[] { value });
+        }
+
+        return Objects.hashCode(value);
     }
 
     private static Object convertJavaToGeneric(final TypeUtil<?> to, final Object java) {
