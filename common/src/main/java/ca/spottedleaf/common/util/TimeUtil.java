@@ -102,13 +102,17 @@ public final class TimeUtil {
         final TemporalAccessor parsed = format.parse(dateTime);
 
         final LocalDate localDate = parsed.query(TemporalQueries.localDate());
+        if (localDate == null) {
+            throw new DateTimeParseException("Text '" + dateTime + "' does not contain a date", dateTime, 0);
+        }
 
         LocalTime localTime = parsed.query(TemporalQueries.localTime());
         if (localTime == null) {
             localTime = LocalTime.of(0, 0);
         }
 
-        ZoneId zoneId = parsed.query(TemporalQueries.zoneId());
+        // note: zone() falls back to the offset, zoneId() does not
+        ZoneId zoneId = parsed.query(TemporalQueries.zone());
         if (zoneId == null) {
             zoneId = ZoneId.systemDefault();
         }
