@@ -519,6 +519,7 @@ public final class Completable<T> {
                                                   final Function<? super Throwable, ? extends Throwable> exceptionHandler) {
         Objects.requireNonNull(other, "Other may not be null");
         Objects.requireNonNull(combineFunction, "Combine function may not be null");
+        checkExecutor(executor);
 
         final Completable<R> ret = new Completable<>();
 
@@ -526,17 +527,23 @@ public final class Completable<T> {
             if (thr != null) {
                 failed(ret, thr, exceptionHandler);
             } else {
-                other.whenCompleteAsync((final O otherVal, final Throwable thr2) -> {
-                    if (thr2 != null) {
-                        failed(ret, thr2, exceptionHandler);
-                    } else {
-                        try {
-                            ret.complete(combineFunction.apply(thisVal, otherVal));
-                        } catch (final Throwable thr3) {
-                            failed(ret, thr3, exceptionHandler);
-                        }
+                other.whenComplete((final O otherVal, final Throwable thr2) -> {
+                    try {
+                        executor.execute(() -> {
+                            if (thr2 != null) {
+                                failed(ret, thr2, exceptionHandler);
+                            } else {
+                                try {
+                                    ret.complete(combineFunction.apply(thisVal, otherVal));
+                                } catch (final Throwable thr3) {
+                                    failed(ret, thr3, exceptionHandler);
+                                }
+                            }
+                        });
+                    } catch (final Throwable rej) {
+                        failed(ret, rej, exceptionHandler);
                     }
-                }, executor, exceptionHandler);
+                }, exceptionHandler);
             }
         }, exceptionHandler);
 
