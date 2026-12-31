@@ -35,8 +35,8 @@ public abstract class ReferenceCounted {
     public final void incReferenceCount(final String key) {
         final boolean debug = this.references != null;
         for (long curr = (long)REFERENCE_COUNT_HANDLE.getVolatile(this);;) {
-            if (curr == 0L) {
-                throw new IllegalStateException("Reference count is zero!");
+            if (curr <= 0L) {
+                throw new IllegalStateException("Reference count is not positive: " + curr);
             }
 
             if (curr == (curr = (long)REFERENCE_COUNT_HANDLE.compareAndExchange(this, curr, curr + 1L))) {
