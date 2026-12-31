@@ -621,6 +621,10 @@ public final class BalancedPrioritisedThreadPool {
                 if (group == null) {
                     break;
                 }
+                if (this.markExecuting()) {
+                    // we were notified of a task which we may not execute, so another thread must be notified
+                    BalancedPrioritisedThreadPool.this.wakeupIdleThread();
+                }
                 final long deadline = System.nanoTime() + BalancedPrioritisedThreadPool.this.groupTimeSliceNS;
                 do {
                     try {

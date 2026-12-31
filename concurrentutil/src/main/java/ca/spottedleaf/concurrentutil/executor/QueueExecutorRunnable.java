@@ -15,6 +15,8 @@ public class QueueExecutorRunnable implements Runnable, PrioritisedExecutor {
     protected volatile boolean threadShutdown;
 
     private final Notifier notifier = new Notifier(false);
+    // whether this thread has blocked the notifier, only accessed by this thread
+    private boolean blocked;
 
     protected volatile boolean halted;
 
@@ -35,6 +37,7 @@ public class QueueExecutorRunnable implements Runnable, PrioritisedExecutor {
 
     // rets whether there are more tasks
     private boolean mainLoop() {
+        this.blocked = false;
         this.pollTasks();
 
         if (this.handleClose()) {
@@ -42,6 +45,7 @@ public class QueueExecutorRunnable implements Runnable, PrioritisedExecutor {
         }
 
         this.notifier.block();
+        this.blocked = true;
         if (this.pollTasks()) {
             this.notifier.notifyThreads();
             return true;
@@ -93,6 +97,21 @@ public class QueueExecutorRunnable implements Runnable, PrioritisedExecutor {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Marks this thread as executing tasks, so that {@link #notifyTasks()} will not treat it as waiting for tasks.
+     * Must only be invoked by this thread from {@link #pollTasks()}, before executing a task.
+     * @return {@code true} if this thread was notified while it was polling for tasks. The notification may have been
+     *         for a task other than the one about to be executed, so it should be passed to another thread if the
+     *         queue is shared.
+     */
+    protected final boolean markExecuting() {
+        if (!this.blocked) {
+            return false;
+        }
+        this.blocked = false;
+        return !this.notifier.notifyThreads();
     }
 
     /**
