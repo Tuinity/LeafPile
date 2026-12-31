@@ -2113,5 +2113,54 @@ public class CLASS_TYPE(K,V) implements Iterable<CLASS_NAME.TABLE_ENTRY_TYPE(K,V
         public VALUE_TYPE getValue() {
             return this.getValueVolatile();
         }
+
+        @Override
+        public int hashCode() {
+            final VALUE_TYPE value = this.getValueVolatile();
+
+#if IS_REFERENCE_KEY != 0
+            final int keyHash = System.identityHashCode(this.key);
+#else if PRIMITIVE_KEY_TYPE != 0
+            final int keyHash = KEY_TYPE_BOXED.hashCode(this.key);
+#else
+            final int keyHash = this.key.hashCode();
+#endif
+
+#if IS_REFERENCE_VALUE != 0
+            final int valueHash = System.identityHashCode(value);
+#else if PRIMITIVE_VALUE_TYPE != 0
+            final int valueHash = VALUE_TYPE_BOXED.hashCode(value);
+#else
+            // note: the value may be null for placeholder entries
+            final int valueHash = Objects.hashCode(value);
+#endif
+
+            return keyHash ^ valueHash;
+        }
+
+        @Override
+        public boolean equals(final Object obj) {
+            if (this == obj) {
+                return true;
+            }
+
+            if (!(obj instanceof CLASS_NAME.TABLE_ENTRY_TYPE(?,?) other)) {
+                return false;
+            }
+
+            final KEY_TYPE_RAW otherKey = other.getKey();
+            final VALUE_TYPE_RAW otherValue = other.getValue();
+
+            final KEY_TYPE thisKey = this.key;
+            final VALUE_TYPE thisValue = this.getValueVolatile();
+
+#if PRIMITIVE_VALUE_TYPE == 0
+            if (thisValue == VALUE_DEFAULT_VALUE) {
+                // placeholder entry: not mapped
+                return false;
+            }
+#endif
+            return KEY_EQUALS_FUNCTION(thisKey,otherKey) && VALUE_EQUALS_FUNCTION(thisValue,otherValue);
+        }
     }
 }
