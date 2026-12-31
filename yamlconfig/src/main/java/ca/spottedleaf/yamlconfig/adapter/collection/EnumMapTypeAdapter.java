@@ -26,7 +26,7 @@ public final class EnumMapTypeAdapter<T extends Enum<T>> extends TypeAdapter<Enu
             final EnumMap<T, Object> ret = new EnumMap<>(enumType);
 
             for (final Map.Entry<?, ?> entry : castedInput.entrySet()) {
-                final String key = (String)entry.getKey();
+                final Object key = entry.getKey();
                 final Object value = entry.getValue();
 
                 final T deserializedKey = (T)registry.deserialize(key, keyType);
