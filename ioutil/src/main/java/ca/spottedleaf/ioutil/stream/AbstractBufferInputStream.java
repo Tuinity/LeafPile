@@ -56,6 +56,8 @@ public abstract class AbstractBufferInputStream extends InputStream implements D
             throw new IllegalArgumentException("Asking for more bytes than can hold!");
         }
 
+        this.readBuffer.ensureCapacity(nBytes);
+
         // try to fill as long as:
         // 1) we have not filled read buffer to requested capacity
         // 2) we fill at least one byte into read buffer
