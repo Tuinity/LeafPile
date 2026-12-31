@@ -3,8 +3,10 @@ package ca.spottedleaf.common.util;
 import ca.spottedleaf.common.time.CalenderDuration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -117,7 +119,10 @@ public final class TimeUtil {
             zoneId = ZoneId.systemDefault();
         }
 
-        return ZonedDateTime.of(localDate, localTime, zoneId);
+        // the local time may occur twice in the zone (clocks going back), in which case the offset determines which is used
+        final ZoneOffset offset = parsed.query(TemporalQueries.offset());
+
+        return ZonedDateTime.ofLocal(LocalDateTime.of(localDate, localTime), zoneId, offset);
     }
 
     public static String formatEpochMilli(final DateTimeFormatter format, final long timeMS, final ZoneId zoneId) {
