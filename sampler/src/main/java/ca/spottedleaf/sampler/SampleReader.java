@@ -224,7 +224,7 @@ public final class SampleReader implements Closeable {
                         throw new IllegalStateException("Unknown tid: " + tid);
                     }
                     if (!this.samplerTree.hasNode((long)sampleNode)) {
-                        throw new IllegalStateException("Unknown node id: " + tid);
+                        throw new IllegalStateException("Unknown node id: " + sampleNode);
                     }
 
                     if (epochMS < fromTimeEpochMS || epochMS > toTimeEpochMS) {
