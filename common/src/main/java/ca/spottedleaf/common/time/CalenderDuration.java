@@ -276,6 +276,9 @@ public final class CalenderDuration {
         if (!SUPPORTED_UNITS_SET.contains(unit)) {
             throw new IllegalArgumentException("Unsupported unit: " + unit);
         }
+        if (value < 0L) {
+            throw new IllegalArgumentException("Negative value");
+        }
 
         final EnumMap<ChronoUnit, BigDecimal> values = new EnumMap<>(ChronoUnit.class);
         values.put(unit, BigDecimal.valueOf(value));
