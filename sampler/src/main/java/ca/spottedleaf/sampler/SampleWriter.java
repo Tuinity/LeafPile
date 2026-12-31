@@ -27,6 +27,8 @@ public final class SampleWriter implements Closeable {
     private static final long DECOMPRESS_BUFFER_SIZE = 64L * 1024L; // 64KiB
     private static final long COMPRESS_BUFFER_SIZE = 16L * 1024L; // 16KiB
 
+    private static final int MAX_UTF_BYTES = 65535; // limit of DataOutput#writeUTF
+
     private static final Object[] EMPTY_OBJECT_ARRAY = new Object[0];
 
     /*
@@ -39,7 +41,7 @@ public final class SampleWriter implements Closeable {
     public static final byte STREAM_END = 1;
     /*
      * Unsigned VarInt: id
-     * DataOutput UTF: string
+     * DataOutput UTF: string (truncated if it exceeds the maximum encoded length)
      */
     public static final byte NEW_STRING = 2;
     /*
@@ -142,7 +144,8 @@ public final class SampleWriter implements Closeable {
     }
 
     private int getStringIdNullable(final String str) {
-        return str == null ? NULL_STRING_ID : castToInt(this.stringPool.getId(str));
+        // truncate before the lookup: strings which are equal once truncated must share an id, as the reader rejects duplicates
+        return str == null ? NULL_STRING_ID : castToInt(this.stringPool.getId(truncateToUTFLimit(str)));
     }
 
     private static int castToInt(final long val) {
@@ -161,12 +164,35 @@ public final class SampleWriter implements Closeable {
         }
     }
 
+    // truncates the string so that writeUTF can encode it
+    private static String truncateToUTFLimit(final String string) {
+        final int len = string.length();
+        if (len <= MAX_UTF_BYTES / 3) {
+            // fits even if every character is encoded with 3 bytes
+            return string;
+        }
+
+        int bytes = 0;
+        for (int i = 0; i < len; ++i) {
+            final char c = string.charAt(i);
+            bytes += (c != 0 && c < 128) ? 1 : (c < 2048 ? 2 : 3);
+
+            if (bytes > MAX_UTF_BYTES) {
+                // do not split surrogate pairs
+                final boolean splitsPair = Character.isLowSurrogate(c) && Character.isHighSurrogate(string.charAt(i - 1));
+                return string.substring(0, splitsPair ? i - 1 : i);
+            }
+        }
+
+        return string;
+    }
+
     public synchronized void writeNewString(final long id, final String string) {
         try {
             this.output.writeByte(NEW_STRING);
             this.output.writeUnsignedVarInt(castToInt(id));
 
-            this.output.writeUTF(string);
+            this.output.writeUTF(truncateToUTFLimit(string));
         } catch (final IOException ex) {
             ThrowUtil.throwUnchecked(ex);
         }
