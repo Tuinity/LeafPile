@@ -140,8 +140,12 @@ public final class ConcurrentUtil {
         }
         if (diff <= 1_500_000L) { // 1.5ms
             time = 100_000L; // 100us
-        } else if (time > 1_000_000L) { // 1ms
-            Thread.yield();
+        } else {
+            // do not sleep past the deadline
+            time = Math.min(time, diff);
+            if (time > 1_000_000L) { // 1ms
+                Thread.yield();
+            }
         }
 
         boolean interrupted = Thread.interrupted();
