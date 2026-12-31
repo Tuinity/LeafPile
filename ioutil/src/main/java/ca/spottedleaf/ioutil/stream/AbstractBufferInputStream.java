@@ -16,13 +16,18 @@ import java.util.Objects;
 
 public abstract class AbstractBufferInputStream extends InputStream implements DataInput {
 
+    /**
+     * The minimum value of {@link Buffer#getMaxCapacity()}, in bytes, for the read buffer of any stream.
+     */
+    public static final int MIN_READ_BUFFER_SIZE = 32;
+
     protected final Buffer readBuffer;
 
     protected AbstractBufferInputStream(final Buffer readBuffer) {
         this.readBuffer = readBuffer;
 
-        if (this.readBuffer.getMaxCapacity() < 16L) {
-            throw new IllegalArgumentException("Read buffer must be at least 16 bytes in size");
+        if (this.readBuffer.getMaxCapacity() < (long)MIN_READ_BUFFER_SIZE) {
+            throw new IllegalArgumentException("Read buffer must be at least " + MIN_READ_BUFFER_SIZE + " bytes in size");
         }
     }
 

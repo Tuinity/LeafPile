@@ -13,13 +13,18 @@ import java.util.Objects;
 
 public abstract class AbstractBufferOutputStream extends OutputStream implements DataOutput {
 
+    /**
+     * The minimum value of {@link Buffer#getMaxCapacity()}, in bytes, for the write buffer of any stream.
+     */
+    public static final int MIN_WRITE_BUFFER_SIZE = 32;
+
     protected final Buffer writeBuffer;
 
     protected AbstractBufferOutputStream(final Buffer writeBuffer) {
         this.writeBuffer = writeBuffer;
 
-        if (this.writeBuffer.getMaxCapacity() < 16L) {
-            throw new IllegalArgumentException("Write buffer must be at least 16 bytes in size");
+        if (this.writeBuffer.getMaxCapacity() < (long)MIN_WRITE_BUFFER_SIZE) {
+            throw new IllegalArgumentException("Write buffer must be at least " + MIN_WRITE_BUFFER_SIZE + " bytes in size");
         }
     }
 

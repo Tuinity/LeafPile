@@ -18,9 +18,6 @@ public final class BufferedBufferInputStream extends AbstractBufferInputStream {
         super(new Buffer(false, INSTANCE_KEY, readBuffer));
         this.wrap = wrap;
         this.rawBuffer = readBuffer;
-        if (readBuffer.length < 32) {
-            throw new IllegalArgumentException("Buffer is too small");
-        }
     }
 
     @Override

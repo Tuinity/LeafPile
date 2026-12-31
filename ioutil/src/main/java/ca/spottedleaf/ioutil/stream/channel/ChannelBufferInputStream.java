@@ -21,7 +21,7 @@ public final class ChannelBufferInputStream extends AbstractBufferInputStream {
         super(readBuffer);
         this.channel = channel;
         this.closeChannel = closeChannel;
-        readBuffer.ensureCapacity(32L);
+        readBuffer.ensureCapacity((long)MIN_READ_BUFFER_SIZE);
         readBuffer.clear();
     }
 

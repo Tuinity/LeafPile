@@ -37,11 +37,11 @@ public final class ZSTDBufferInputStream extends AbstractBufferInputStream {
             throw new IllegalArgumentException("Buffers must be native");
         }
 
-        decompressedBuffer.ensureCapacity(32L);
+        decompressedBuffer.ensureCapacity((long)MIN_READ_BUFFER_SIZE);
         decompressedBuffer.clear();
 
         if (wrap != null) {
-            compressedBuffer.ensureCapacity(32L);
+            compressedBuffer.ensureCapacity((long)MIN_READ_BUFFER_SIZE);
             compressedBuffer.clear();
         }
 

@@ -2718,7 +2718,7 @@ public final class SimpleBufferStreamTest {
             }
             final byte[] data = raw.toByteArray();
 
-            final Buffer buffer = new Buffer(false, "", MemoryAllocator.UnPooledHeap.INSTANCE, (long)data.length, Math.max((long)data.length, 16L));
+            final Buffer buffer = new Buffer(false, "", MemoryAllocator.UnPooledHeap.INSTANCE, (long)data.length, Math.max((long)data.length, (long)AbstractBufferInputStream.MIN_READ_BUFFER_SIZE));
             buffer.writeBytes(data, 0, data.length);
 
             try (final AbstractBufferInputStream in = new SimpleBufferInputStream(buffer)) {

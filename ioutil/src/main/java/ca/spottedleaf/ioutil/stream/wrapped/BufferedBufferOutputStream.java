@@ -16,9 +16,6 @@ public final class BufferedBufferOutputStream extends AbstractBufferOutputStream
         super(new Buffer(false, INSTANCE_KEY, writeBuffer));
         this.wrap = wrap;
         this.rawBuffer = writeBuffer;
-        if (writeBuffer.length < 32) {
-            throw new IllegalArgumentException("Buffer is too small");
-        }
     }
 
     @Override
