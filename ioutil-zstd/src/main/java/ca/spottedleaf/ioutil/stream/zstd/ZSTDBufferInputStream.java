@@ -22,7 +22,8 @@ public final class ZSTDBufferInputStream extends AbstractBufferInputStream {
     // if wrap is null, then we only read from compressed buffer
     private final AbstractBufferInputStream wrap;
     private boolean lastDecompressFlushed;
-    private boolean done;
+    // whether the decompressor may be holding output that did not fit in the read buffer
+    private boolean mayHaveOutput;
 
     public ZSTDBufferInputStream(final Buffer decompressedBuffer, final Buffer compressedBuffer,
                                  final ZstdDecompressCtx decompressor,
@@ -61,13 +62,9 @@ public final class ZSTDBufferInputStream extends AbstractBufferInputStream {
             throw new IOException("Closed stream");
         }
 
-        if (this.done) {
-            return false;
-        }
-
         for (;;) {
-            // try to read more data from wrapped if needed
-            if (this.compressedBuffer.getReadableBytes() == 0) {
+            // try to read more data from wrapped if needed, but only once the decompressor has no more output for us
+            if (!this.mayHaveOutput && this.compressedBuffer.getReadableBytes() == 0) {
                 final long read;
                 if (this.wrap == null) {
                     read = 0L;
@@ -89,7 +86,7 @@ public final class ZSTDBufferInputStream extends AbstractBufferInputStream {
                 }
             }
 
-            // we have data in compressed
+            // we have data in compressed, or pending output in the decompressor
 
 
             // make room in read buffer
@@ -102,6 +99,8 @@ public final class ZSTDBufferInputStream extends AbstractBufferInputStream {
             final int srcStart = src.position();
 
             this.lastDecompressFlushed = this.decompressor.decompressDirectByteBufferStream(dst, src);
+            // if the output was not filled, then everything available was flushed
+            this.mayHaveOutput = !this.lastDecompressFlushed && !dst.hasRemaining();
 
             // update indices on real buffers
 
@@ -116,11 +115,7 @@ public final class ZSTDBufferInputStream extends AbstractBufferInputStream {
             if (bytesWritten != 0) {
                 // if we wrote anything, then we're good
                 return true;
-            } else if (this.lastDecompressFlushed) {
-                // reached end of stream: no data read, all buffers flushed from zstd
-                this.done = true;
-                return false;
-            } // else: we need more compressed data to produce output
+            } // else: we need more compressed data to produce output, or the frame ended and another may follow
         }
     }
 
