@@ -231,6 +231,9 @@ public final class JavaMapType extends MapType {
                 return bigInteger;
             } else if (number instanceof BigDecimal bigDecimal) {
                 return bigDecimal.toBigInteger();
+            } else if ((number instanceof Float || number instanceof Double) && Double.isFinite(number.doubleValue())) {
+                // note: the value may be outside the range of a long
+                return new BigDecimal(number.doubleValue()).toBigInteger();
             } else {
                 return BigInteger.valueOf(number.longValue());
             }
