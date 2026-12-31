@@ -75,6 +75,10 @@ public final class FlatBitsetUtil {
             throw new IndexOutOfBoundsException();
         }
 
+        if (from == to) {
+            return -1;
+        }
+
         int bitsetIdx = from >>> LOG2_LONG;
         int bitIdx = from & ~(BITS_PER_LONG - 1);
 
@@ -101,6 +105,11 @@ public final class FlatBitsetUtil {
         if ((from | to | (to - from)) < 0) {
             throw new IndexOutOfBoundsException();
         }
+
+        if (from == to) {
+            return -1;
+        }
+
         // like firstSet, but invert the bitset
 
         int bitsetIdx = from >>> LOG2_LONG;
@@ -142,7 +151,7 @@ public final class FlatBitsetUtil {
         final long keepFirst = ~(ALL_SET << from);
         final long keepLast = ~(ALL_SET >>> ((BITS_PER_LONG - 1) ^ to));
 
-        Objects.checkFromToIndex(fromBitsetIdx, toBitsetIdx, bitset.length);
+        Objects.checkIndex(toBitsetIdx, bitset.length);
 
         if (fromBitsetIdx == toBitsetIdx) {
             // special case: need to keep both first and last
