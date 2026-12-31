@@ -248,7 +248,13 @@ public final class Buffer extends ReferenceCounted {
     }
 
     public Buffer copy(final boolean debug, final String key) {
-        return this.copy(debug, key, this.allocator);
+        MemoryAllocator allocator = this.allocator;
+        if (allocator == null) {
+            // wrapped memory has no allocator, so use one which matches the memory type
+            allocator = this.isNative() ? MemoryAllocator.AutoNative.INSTANCE : MemoryAllocator.UnPooledHeap.INSTANCE;
+        }
+
+        return this.copy(debug, key, allocator);
     }
 
     public Buffer copy(final boolean debug, final String key, final MemoryAllocator allocator) {
