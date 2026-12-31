@@ -284,6 +284,8 @@ public interface PrioritisedExecutor {
          * @param priority Specified new priority.
          * @param subOrder Specified new sub order.
          * @param stream Specified new stream.
+         *
+         * @throws IllegalArgumentException If the priority is invalid
          * @return {@code true} if successful, {@code false} if this task is completing or has completed or the queue
          *         this task was scheduled on was shutdown, or if the current priority. suborder, and stream are the same
          *         as the parameters.

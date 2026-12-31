@@ -598,6 +598,10 @@ public final class AreaDependentQueue {
 
         @Override
         public boolean setPriority(final Priority priority) {
+            if (!Priority.isValidPriority(priority)) {
+                throw new IllegalArgumentException("Invalid priority " + priority);
+            }
+
             switch (this.state) {
                 case STATE_NOT_QUEUED: {
                     // avoid acquiring area lock when we are not queued
@@ -660,6 +664,10 @@ public final class AreaDependentQueue {
 
         @Override
         public boolean raisePriority(final Priority priority) {
+            if (!Priority.isValidPriority(priority)) {
+                throw new IllegalArgumentException("Invalid priority " + priority);
+            }
+
             switch (this.state) {
                 case STATE_NOT_QUEUED: {
                     // avoid acquiring area lock when we are not queued
@@ -722,6 +730,10 @@ public final class AreaDependentQueue {
 
         @Override
         public boolean lowerPriority(final Priority priority) {
+            if (!Priority.isValidPriority(priority)) {
+                throw new IllegalArgumentException("Invalid priority " + priority);
+            }
+
             switch (this.state) {
                 case STATE_NOT_QUEUED: {
                     // avoid acquiring area lock when we are not queued
@@ -1046,6 +1058,10 @@ public final class AreaDependentQueue {
 
         @Override
         public boolean setPrioritySubOrderStream(final Priority priority, final long subOrder, final long stream) {
+            if (!Priority.isValidPriority(priority)) {
+                throw new IllegalArgumentException("Invalid priority " + priority);
+            }
+
             switch (this.state) {
                 case STATE_NOT_QUEUED: {
                     // avoid acquiring area lock when we are not queued

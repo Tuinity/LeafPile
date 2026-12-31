@@ -382,6 +382,10 @@ public final class PrioritisedTaskQueue implements PrioritisedExecutor {
 
         @Override
         public boolean setPriority(final Priority priority) {
+            if (!Priority.isValidPriority(priority)) {
+                throw new IllegalArgumentException("Invalid priority " + priority);
+            }
+
             synchronized (this) {
                 if (this.priority == Priority.COMPLETING || this.priority == priority) {
                     return false;
@@ -396,6 +400,10 @@ public final class PrioritisedTaskQueue implements PrioritisedExecutor {
 
         @Override
         public boolean raisePriority(final Priority priority) {
+            if (!Priority.isValidPriority(priority)) {
+                throw new IllegalArgumentException("Invalid priority " + priority);
+            }
+
             synchronized (this) {
                 if (this.priority == Priority.COMPLETING || this.priority.isHigherOrEqualPriority(priority)) {
                     return false;
@@ -410,6 +418,10 @@ public final class PrioritisedTaskQueue implements PrioritisedExecutor {
 
         @Override
         public boolean lowerPriority(Priority priority) {
+            if (!Priority.isValidPriority(priority)) {
+                throw new IllegalArgumentException("Invalid priority " + priority);
+            }
+
             synchronized (this) {
                 if (this.priority == Priority.COMPLETING || this.priority.isLowerOrEqualPriority(priority)) {
                     return false;
@@ -494,6 +506,10 @@ public final class PrioritisedTaskQueue implements PrioritisedExecutor {
 
         @Override
         public boolean setPrioritySubOrderStream(final Priority priority, final long subOrder, final long stream) {
+            if (!Priority.isValidPriority(priority)) {
+                throw new IllegalArgumentException("Invalid priority " + priority);
+            }
+
             synchronized (this) {
                 if (this.priority == Priority.COMPLETING
                         || (this.priority == priority && this.subOrder == subOrder && this.stream == stream)) {
