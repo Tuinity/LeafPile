@@ -42,9 +42,17 @@ public final class Notifier {
         @Override
         protected boolean tryRelease(final long arg) {
             final long add = arg + 1L;
-            final long state = this.getState();
 
-            return ((state & 1L) == STATE_NOT_READY) && this.compareAndSetState(state, state + add);
+            // must retry on failure: a concurrent indicateReadyAndBlock changes the state, but leaves it as not ready
+            for (;;) {
+                final long state = this.getState();
+                if ((state & 1L) != STATE_NOT_READY) {
+                    return false;
+                }
+                if (this.compareAndSetState(state, state + add)) {
+                    return true;
+                }
+            }
         }
 
         public boolean indicateReady() {
@@ -76,10 +84,14 @@ public final class Notifier {
     }
 
     /**
-     * This function is equivalent to invoking {@link #notifyThreads()} followed by {@link #block()} except
-     * that it is atomic and possibly faster. This function is useful for causing all threads previously parked
+     * If blocked, then this function is equivalent to invoking {@link #notifyThreads()} followed by {@link #block()}
+     * except that it is atomic and possibly faster. This function is useful for causing all threads previously parked
      * to become schedulable again while forcing new threads which enter {@link #waitUntilReady()} to park.
-     * @return {@code true} if the blocked state is {@code true}, {@code false} otherwise
+     * <p>
+     *     If not blocked, then this function has no effect.
+     * </p>
+     * @return {@code true} if all waiting threads were notified and the blocked state remains set, or {@code false}
+     *         if not blocked
      */
     public boolean notifyThreadsAndBlock() {
         return this.lock.indicateReadyAndBlock();
