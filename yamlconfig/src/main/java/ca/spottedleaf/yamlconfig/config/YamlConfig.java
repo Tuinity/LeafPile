@@ -192,6 +192,10 @@ public final class YamlConfig<T> {
 
             this.yamlConstructors.put(Tag.INT, new ConstructInteger());
             this.yamlConstructors.put(Tag.FLOAT, new ConstructFloat());
+
+            // do not convert text which looks like a date to java.util.Date
+
+            this.yamlConstructors.put(Tag.TIMESTAMP, new ConstructTimestamp());
         }
 
         private static final class ConstructComment extends AbstractConstruct {
@@ -389,6 +393,15 @@ public final class YamlConfig<T> {
                     return new ParsedNumber(!positive ? Double.valueOf(-0.0) : ret, original);
                 }
                 return new ParsedNumber(ret, original);
+            }
+        }
+
+        private final class ConstructTimestamp extends AbstractConstruct {
+
+            @Override
+            public Object construct(final Node node) {
+                // Route to string
+                return YamlConstructor.this.constructScalar((ScalarNode)node);
             }
         }
 
