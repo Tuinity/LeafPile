@@ -1203,7 +1203,7 @@ public class MultiThreadedQueue<E> implements Queue<E> {
 
             try {
                 consumer.accept(currentVal);
-            } catch (final Exception ex) {
+            } catch (final Throwable ex) {
                 this.setHeadOpaque(next != null ? next : curr); /* Avoid perf penalty (of reiterating) if the exception handler decides to re-throw */
                 curr.setElementOpaque(null); /* set here, we might re-throw */
 
