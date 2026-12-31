@@ -89,6 +89,9 @@ public final class TypeAdapterRegistry {
         this.adapters.put(Enum.class, StringEnumTypeAdapter.INSTANCE);
     }
 
+    // classes which are having their adapter created, in order of creation
+    private final Set<Class<?>> creatingAdapters = new LinkedHashSet<>();
+
     /**
      * Preserve the order of {@link Map} and {@link LinkedHashMap} when de-serializing or serializing.
      * <p>
@@ -198,11 +201,32 @@ public final class TypeAdapterRegistry {
     }
 
     public <T> TypeAdapter<T, Map<Object, Object>> makeAdapter(final Class<? extends T> clazz, final Adaptable adaptable) throws Exception {
-        final TypeAdapter<T, Map<Object, Object>> ret = new AutoTypeAdapter<>(this, clazz, adaptable);
+        if (!this.creatingAdapters.add(clazz)) {
+            throw new IllegalArgumentException("Config class contains itself: " + this.getCreationPath(clazz));
+        }
 
-        this.replaceAdapter(clazz, ret);
+        try {
+            final TypeAdapter<T, Map<Object, Object>> ret = new AutoTypeAdapter<>(this, clazz, adaptable);
 
-        return ret;
+            this.replaceAdapter(clazz, ret);
+
+            return ret;
+        } finally {
+            this.creatingAdapters.remove(clazz);
+        }
+    }
+
+    // path of classes from the specified class back to itself
+    private String getCreationPath(final Class<?> clazz) {
+        final StringBuilder ret = new StringBuilder();
+
+        for (final Class<?> creating : this.creatingAdapters) {
+            if (creating == clazz || !ret.isEmpty()) {
+                ret.append(creating.getName()).append(" -> ");
+            }
+        }
+
+        return ret.append(clazz.getName()).toString();
     }
 
     public <T> void callInitialisers(final T object) {
