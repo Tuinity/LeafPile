@@ -74,7 +74,7 @@ public final class DeflateCompressionUtil {
 
             // setup in/out buffers
             final boolean inputNative = src.isNative();
-            final boolean outputNative = dst.isNative();
+            boolean outputNative = dst.isNative();
 
             final ByteBuffer input;
             final MemorySegment inputRaw;
@@ -132,6 +132,14 @@ public final class DeflateCompressionUtil {
                 }
 
                 // setup output
+                if (outputNative && bytesWritten == maxWrite) {
+                    // no more output is allowed, but the end may not have been reached yet
+                    // use the work buffer so that we can finish, or detect excess output
+                    outputNative = false;
+                    outputRaw = cache.workOutRaw;
+                    output = cache.workOut;
+                }
+
                 if (!outputNative) {
                     // we will copy from output, so must reset indices
                     output.clear();
@@ -157,6 +165,9 @@ public final class DeflateCompressionUtil {
                 // do decompression
 
                 final int compressed = deflater.deflate(output);
+                if (compressed > maxWrite - bytesWritten) {
+                    throw new IllegalStateException("Output exceeds maxWrite: " + maxWrite);
+                }
                 bytesWritten += compressed;
 
                 // possibly copy and update indices
@@ -217,7 +228,7 @@ public final class DeflateCompressionUtil {
 
             // setup in/out buffers
             final boolean inputNative = src.isNative();
-            final boolean outputNative = dst.isNative();
+            boolean outputNative = dst.isNative();
 
             final ByteBuffer input;
             final MemorySegment inputRaw;
@@ -266,6 +277,14 @@ public final class DeflateCompressionUtil {
                 }
 
                 // setup output
+                if (outputNative && bytesWritten == maxWrite) {
+                    // no more output is allowed, but the end may not have been reached yet
+                    // use the work buffer so that we can finish, or detect excess output
+                    outputNative = false;
+                    outputRaw = cache.workOutRaw;
+                    output = cache.workOut;
+                }
+
                 if (!outputNative) {
                     // we will copy from output, so must reset indices
                     output.clear();
@@ -291,6 +310,9 @@ public final class DeflateCompressionUtil {
                 // do decompression
 
                 final int decompressed = inflater.inflate(output);
+                if (decompressed > maxWrite - bytesWritten) {
+                    throw new IllegalStateException("Output exceeds maxWrite: " + maxWrite);
+                }
                 bytesWritten += decompressed;
 
                 // error handling

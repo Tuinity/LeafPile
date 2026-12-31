@@ -74,7 +74,7 @@ public final class ZstdCompressionUtil {
 
             // setup in/out buffers
             final boolean inputNative = src.isNative();
-            final boolean outputNative = dst.isNative();
+            boolean outputNative = dst.isNative();
 
             final ByteBuffer input;
             final MemorySegment inputRaw;
@@ -132,6 +132,14 @@ public final class ZstdCompressionUtil {
                 }
 
                 // setup output
+                if (outputNative && bytesWritten == maxWrite) {
+                    // no more output is allowed, but the end may not have been reached yet
+                    // use the work buffer so that we can finish, or detect excess output
+                    outputNative = false;
+                    outputRaw = cache.workOutRaw;
+                    output = cache.workOut;
+                }
+
                 if (!outputNative) {
                     // we will copy from output, so must reset indices
                     output.clear();
@@ -159,6 +167,9 @@ public final class ZstdCompressionUtil {
                 final int oldOutP = output.position();
                 final boolean finished = ctx.compressDirectByteBufferStream(output, input, endDirective);
                 final int compressed = output.position() - oldOutP;
+                if (compressed > maxWrite - bytesWritten) {
+                    throw new IllegalStateException("Output exceeds maxWrite: " + maxWrite);
+                }
                 bytesWritten += compressed;
 
                 // possibly copy and update indices
@@ -222,7 +233,7 @@ public final class ZstdCompressionUtil {
 
             // setup in/out buffers
             final boolean inputNative = src.isNative();
-            final boolean outputNative = dst.isNative();
+            boolean outputNative = dst.isNative();
 
             final ByteBuffer input;
             final MemorySegment inputRaw;
@@ -269,6 +280,14 @@ public final class ZstdCompressionUtil {
                 }
 
                 // setup output
+                if (outputNative && bytesWritten == maxWrite) {
+                    // no more output is allowed, but the end may not have been reached yet
+                    // use the work buffer so that we can finish, or detect excess output
+                    outputNative = false;
+                    outputRaw = cache.workOutRaw;
+                    output = cache.workOut;
+                }
+
                 if (!outputNative) {
                     // we will copy from output, so must reset indices
                     output.clear();
@@ -296,6 +315,9 @@ public final class ZstdCompressionUtil {
                 final int oldOutP = output.position();
                 final boolean flushed = ctx.decompressDirectByteBufferStream(output, input);
                 final int decompressed = output.position() - oldOutP;
+                if (decompressed > maxWrite - bytesWritten) {
+                    throw new IllegalStateException("Output exceeds maxWrite: " + maxWrite);
+                }
                 bytesWritten += decompressed;
 
                 final boolean noMoreInput = (bytesRead == srcLen && !input.hasRemaining());
