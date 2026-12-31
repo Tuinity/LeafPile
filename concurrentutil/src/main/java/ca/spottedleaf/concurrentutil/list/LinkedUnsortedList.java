@@ -12,6 +12,17 @@ public final class LinkedUnsortedList<E> implements Iterable<E> {
     public LinkedUnsortedList() {}
 
     public void clear() {
+        // reset each link so that remove(Link) rejects links obtained before the clear
+        for (Link<E> curr = this.head; curr != null;) {
+            final Link<E> next = curr.next;
+
+            curr.element = null;
+            curr.prev = null;
+            curr.next = null;
+
+            curr = next;
+        }
+
         this.head = this.tail = null;
     }
 
