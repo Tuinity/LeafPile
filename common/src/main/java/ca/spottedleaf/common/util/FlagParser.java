@@ -33,8 +33,13 @@ public final class FlagParser {
         this(parseFlags(input));
 
         if (recognizedFlags != null) {
+            final Set<String> normalizedFlags = new LinkedHashSet<>();
+            for (final String flag : recognizedFlags) {
+                normalizedFlags.add(normalizeFlag(flag));
+            }
+
             for (final String flag : this.flags.keySet()) {
-                if (!recognizedFlags.contains(flag)) {
+                if (!normalizedFlags.contains(flag)) {
                     throw new IllegalArgumentException("Unknown flag: " + flag);
                 }
             }
@@ -43,6 +48,11 @@ public final class FlagParser {
 
     private FlagParser(final Map<String, String> flags) {
         this.flags = flags;
+    }
+
+    // flags are case-insensitive
+    private static String normalizeFlag(final String flag) {
+        return flag.toLowerCase(Locale.ROOT);
     }
 
     private static int skipWhiteSpace(final String str, int idx, final int len) {
@@ -101,7 +111,7 @@ public final class FlagParser {
 
             final int flagStart = i;
             i = skipNotWhiteSpace(input, i, len);
-            final String flag = input.substring(flagStart, i).toLowerCase(Locale.ROOT);
+            final String flag = normalizeFlag(input.substring(flagStart, i));
 
             // --<flag>
             final int flagEnd = i;
@@ -224,7 +234,7 @@ public final class FlagParser {
             }
 
             parsed.put(flag, value);
-            remainingFlags.remove(flag);
+            remainingFlags.removeIf((final String remaining) -> normalizeFlag(remaining).equals(flag));
         }
 
         return new ArrayList<>();
@@ -248,7 +258,7 @@ public final class FlagParser {
 
             final int flagStart = i;
             i = skipNotWhiteSpace(input, i, len);
-            final String flag = input.substring(flagStart, i).toLowerCase(Locale.ROOT);
+            final String flag = normalizeFlag(input.substring(flagStart, i));
 
             // --<flag>
             i = skipWhiteSpace(input, i, len);
@@ -350,7 +360,7 @@ public final class FlagParser {
     }
 
     public boolean hasFlag(final String flagName) {
-        return this.flags.containsKey(flagName);
+        return this.flags.containsKey(normalizeFlag(flagName));
     }
 
     public Set<String> getFlags() {
@@ -358,7 +368,7 @@ public final class FlagParser {
     }
 
     public String getString(final String flagName) {
-        final String ret = this.flags.get(flagName);
+        final String ret = this.flags.get(normalizeFlag(flagName));
         if (ret == null) {
             throw new IllegalArgumentException("Flag not present: " + flagName);
         }
@@ -366,7 +376,7 @@ public final class FlagParser {
     }
 
     public String getStringOr(final String flagName, final String dfl) {
-        return this.flags.getOrDefault(flagName, dfl);
+        return this.flags.getOrDefault(normalizeFlag(flagName), dfl);
     }
 
     public int getInt(final String flagName) {
